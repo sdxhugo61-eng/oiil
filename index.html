@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaomDastavka - Ovqat Dastavka Xizmati</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        teal: { 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
+                        dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { heading: ['Orbitron', 'sans-serif'], body: ['Exo 2', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Exo 2', sans-serif; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(45, 212, 191, 0.2); }
+        .neon-glow { box-shadow: 0 0 20px rgba(13, 148, 136, 0.5); }
+        .neon-text { text-shadow: 0 0 10px rgba(13, 148, 136, 0.8); }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.3), 0 0 20px rgba(13,148,136,0.2); }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.3); }
+        .category-btn.active { background: #0d9488; color: white; }
+        .cart-item { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="bg-dark-900 text-slate-50 font-body">
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass py-3">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-heading font-bold text-teal-400 neon-text">TaomDastavka</a>
+            <div class="hidden md:flex gap-6 items-center">
+                <a href="#menu" class="hover:text-teal-400 transition">Menu</a>
+                <a href="#about" class="hover:text-teal-400 transition">Haqida</a>
+                <button onclick="toggleCart()" class="relative bg-teal-600 hover:bg-teal-700 px-4 py-2 rounded-full transition">
+                    🛒 Savat <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+            <button id="mobile-btn" class="md:hidden text-2xl">☰</button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden fixed inset-0 z-40 bg-dark-900/95 pt-20 px-4">
+        <div class="flex flex-col gap-6 text-xl"><a href="#menu" class="hover:text-teal-400">Menu</a><a href="#about" class="hover:text-teal-400">Haqida</a><button onclick="toggleCart()" class="text-left">🛒 Savat</button></div>
+    </div>
+
+    <!-- Hero -->
+    <section class="min-h-screen hero-bg pt-24 flex items-center">
+        <div class="max-w-7xl mx-auto px-4 py-16 text-center">
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6">Endi <span class="text-teal-400 neon-text">Uyda</span> O'siring</h1>
+            <p class="text-lg text-slate-400 mb-8 max-w-2xl mx-auto">Eng yaxshi restoranlar va kafelar mahsulotlarini uyingizga yetkazib beramiz. Tez, totli va sifatli!</p>
+            <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})" class="bg-teal-600 hover:bg-teal-700 px-8 py-4 rounded-full font-semibold text-lg neon-glow transition">Menu ko'rish</button>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-8 px-4 bg-dark-800 sticky top-14 z-30">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-wrap justify-center gap-3" id="categories">
+                <button onclick="filterFood('all')" class="category-btn active px-5 py-2 rounded-full glass transition">Hammasi</button>
+                <button onclick="filterFood('lavash')" class="category-btn px-5 py-2 rounded-full glass transition">Lavash</button>
+                <button onclick="filterFood('burger')" class="category-btn px-5 py-2 rounded-full glass transition">Burger</button>
+                <button onclick="filterFood('pizza')" class="category-btn px-5 py-2 rounded-full glass transition">Pizza</button>
+                <button onclick="filterFood('sushi')" class="category-btn px-5 py-2 rounded-full glass transition">Sushi</button>
+                <button onclick="filterFood('drinks')" class="category-btn px-5 py-2 rounded-full glass transition">Ichimliklar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu -->
+    <section id="menu" class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-heading font-bold text-center mb-4">Bizning <span class="text-teal-400">Menu</span></h2>
+            <p class="text-slate-400 text-center mb-12">Tanlang va buyurtma qiling</p>
+            <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="py-16 px-4 bg-dark-800">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-heading font-bold mb-6">Nima uchun <span class="text-teal-400">biz?</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass p-6 rounded-xl">
+                    <div class="text-4xl mb-3">🚚</div>
+                    <h3 class="font-heading font-semibold mb-2">Tez Yetkazish</h3>
+                    <p class="text-slate-400 text-sm">45 daqiqada yetkazish kafolati</p>
+                </div>
+                <div class="glass p-6 rounded-xl">
+                    <div class="text-4xl mb-3">🍳</div>
+                    <h3 class="font-heading font-semibold mb-2">Sifatli Ovqat</h3>
+                    <p class="text-slate-400 text-sm">Eng yaxshi restoranlar</p>
+                </div>
+                <div class="glass p-6 rounded-xl">
+                    <div class="text-4xl mb-3">💰</div>
+                    <h3 class="font-heading font-semibold mb-2">Arzon Narxlar</h3>
+                    <p class="text-slate-400 text-sm">Bozordan arzon</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-dark-700">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="font-heading text-teal-400 text-xl mb-2">TaomDastavka</p>
+            <p class="text-slate-400 text-sm">© 2026 TaomDastavka. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="hidden fixed inset-y-0 right-0 w-full md:w-96 bg-dark-800 z-50 shadow-2xl transform translate-x-full transition-transform">
+        <div class="flex flex-col h-full">
+            <div class="p-4 border-b border-dark-700 flex justify-between items-center">
+                <h3 class="text-xl font-heading font-bold">🛒 Savat</h3>
+                <button onclick="toggleCart()" class="text-2xl">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+            <div class="p-4 border-t border-dark-700">
+                <div class="flex justify-between mb-4 text-lg font-bold">
+                    <span>Jami:</span>
+                    <span id="cart-total" class="text-teal-400">0 so'm</span>
+                </div>
+                <button onclick="openCheckout()" class="w-full bg-teal-600 hover:bg-teal-700 py-3 rounded-lg font-semibold neon-glow">Buyurtma berish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-dark-900/90 flex items-center justify-center p-4">
+        <div class="glass rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-heading font-bold text-teal-400">Buyurtma rasmiylashtirish</h3>
+                <button onclick="closeCheckout()" class="text-2xl">&times;</button>
+            </div>
+            <form id="checkout-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Ism *</label>
+                    <input type="text" id="name" required class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-3" placeholder="Ismingiz">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Telefon *</label>
+                    <input type="tel" id="phone" required class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-3" placeholder="+998 90 123-45-67">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Manzil *</label>
+                    <input type="text" id="address" required class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-3" placeholder="To'liq manzil">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">To'lov usuli</label>
+                    <select id="payment" class="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-3">
+                        <option value="cash">Naqd pul</option>
+                        <option value="card">Karta bilan</option>
+                        <option value="click">Click</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 py-3 rounded-lg font-semibold">Buyurtma tasdiqlash</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-8 right-8 bg-teal-600 text-white px-6 py-4 rounded-lg shadow-lg fade-in z-50">
+        <span id="toast-msg">Muvaffaqiyat!</span>
+    </div>
+
+    <script>
+        const foods = [
+            { id: 1, name: 'Classic Lavash', category: 'lavash', price: 35000, image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?300x200', restaurant: 'Lavash House' },
+            { id: 2, name: 'Tandir Lavash', category: 'lavash', price: 42000, image: 'https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?300x200', restaurant: 'Lavash House' },
+            { id: 3, name: 'Cheese Burger', category: 'burger', price: 28000, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?300x200', restaurant: 'Burger King' },
+            { id: 4, name: 'Double Burger', category: 'burger', price: 38000, image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?300x200', restaurant: 'Burger King' },
+            { id: 5, name: 'Pepperoni Pizza', category: 'pizza', price: 65000, image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?300x200', restaurant: 'Pizza Time' },
+            { id: 6, name: 'Margherita Pizza', category: 'pizza', price: 55000, image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?300x200', restaurant: 'Pizza Time' },
+            { id: 7, name: 'Salmon Sushi', category: 'sushi', price: 85000, image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?300x200', restaurant: 'Sushi Master' },
+            { id: 8, name: 'California Roll', category: 'sushi', price: 65000, image: 'https://images.unsplash.com/photo-1611143669185-af224c5e3252?300x200', restaurant: 'Sushi Master' },
+            { id: 9, name: 'Cola', category: 'drinks', price: 8000, image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?300x200', restaurant: 'Drinks Co' },
+            { id: 10, name: 'Fresh Juice', category: 'drinks', price: 15000, image: 'https://images.unsplash.com/photo-1600271880022-c4a728c94f1d?300x200', restaurant: 'Drinks Co' },
+            { id: 11, name: 'Mini Burger', category: 'burger', price: 22000, image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?300x200', restaurant: 'Burger King' },
+            { id: 12, name: 'BBQ Pizza', category: 'pizza', price: 75000, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?300x200', restaurant: 'Pizza Time' }
+        ];
+
+        let cart = [];
+
+        function formatPrice(p) { return new Intl.NumberFormat('uz-UZ').format(p) + " so'm"; }
+
+        function renderFoods(filter = 'all') {
+            const grid = document.getElementById('food-grid');
+            const filtered = filter === 'all' ? foods : foods.filter(f => f.category === filter);
+            grid.innerHTML = filtered.map(food => `
+                <div class="glass rounded-xl overflow-hidden card-hover transition-all duration-300">
+                    <div class="h-40 overflow-hidden">
+                        <img src="${food.image}" alt="${food.name}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4">
+                        <p class="text-xs text-teal-400 mb-1">${food.restaurant}</p>
+                        <h3 class="font-heading font-semibold mb-2">${food.name}</h3>
+                        <p class="text-teal-400 font-bold mb-3">${formatPrice(food.price)}</p>
+                        <button onclick="addToCart(${food.id})" class="w-full bg-teal-600 hover:bg-teal-700 py-2 rounded-lg transition">Savatga qo'shish</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterFood(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderFoods(category);
+        }
+
+        function addToCart(id) {
+            const food = foods.find(f => f.id === id);
+            const existing = cart.find(c => c.id === id);
+            if (existing) existing.qty++;
+            else cart.push({ ...food, qty: 1 });
+            updateCart();
+            showToast(`${food.name} savatga qo'shildi!`);
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').textContent = cart.reduce((a, c) => a + c.qty, 0);
+            const items = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                items.innerHTML = '<p class="text-center text-slate-400 py-8">Savat bo'sh 🛒</p>';
+            } else {
+                items.innerHTML = cart.map(item => `
+                    <div class="cart-item glass p-3 rounded-lg flex gap-3">
+                        <img src="${item.image}" class="w-16 h-16 rounded object-cover">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-sm">${item.name}</h4>
+                            <p class="text-teal-400 text-sm">${formatPrice(item.price)}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-8 h-8 bg-dark-700 rounded">-</button>
+                            <span>${item.qty}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-8 h-8 bg-dark-700 rounded">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('cart-total').textContent = formatPrice(cart.reduce((a, c) => a + c.price * c.qty, 0));
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(c => c.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+            }
+            updateCart();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) { showToast('Savat bo\'sh!'); return; }
+            toggleCart();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2500);
+        }
+
+        document.getElementById('checkout-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            closeCheckout();
+            showToast(`${name}, buyurtmangiz qabul qilindi! Tez orada yetkaziladi.`);
+            cart = [];
+            updateCart();
+        });
+
+        document.getElementById('mobile-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+
+        renderFoods();
+    </script>
+</body>
+</html>
